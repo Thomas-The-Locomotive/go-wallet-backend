@@ -34,19 +34,15 @@ RUN CGO_ENABLED=0 GOOS=linux go build -tags nomsgpack \
     -o server ./cmd/server
 
 # Runtime stage
-FROM gcr.io/distroless/static-debian12
+FROM quay.io/hummingbird/static:latest
 
 WORKDIR /app
 
-# Copy binary from builder
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/configs /app/configs
 COPY --from=builder /app/rules /app/rules
 
 USER 65532:65532
 
-# Expose port
 EXPOSE 8080
-
-# Run
 ENTRYPOINT ["/app/server"]
